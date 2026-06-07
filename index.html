@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glosario Interactivo: Sistemas Cliente-Servidor</title>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=UiJE2SInQax12wWpURMZCX5WJf65cDiIG-Bk_CFGm0z9w8NYXvuO0bT0-Pltf9GvtruHntZYoOlNs_wDHcczB67yeqpcSXok3T6eAKZo4_iSEMvhk-gxRnF256FSqjV8_NW9WAWyBF51TkM0Di770NggcYrVf6xeErzndimTqBqSTXMHTwPq_wLRooUC108y-bsJXPgqiJd8PnT3c57b6Ty31mJX1BHIFgkUWBhAP6nb8aPa6sYIPU4tnNO1uhorks-EEzm2wj_aSf8r1blWNkwJLugGd--XQfYIKgTvPoIj-B6WVEtQgaxeUM9DLVCB7GNnUJYVZcYUB-yUHXpIMqxlljc5sGFE3gdzb69i8BY" charset="UTF-8"></script><style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            width: 100%;
+            border-bottom: 2px solid #334155;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            color: #38bdf8;
+            letter-spacing: 0.5px;
+        }
+        header p {
+            margin: 10px 0 0 0;
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+        .instructions {
+            background-color: #1e293b;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-top: 15px;
+            display: inline-block;
+            font-size: 0.9rem;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+        }
+        .instructions span {
+            color: #f43f5e;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        
+        /* Contenedor del Lienzo de la Imagen Interactiva */
+        .genially-container {
+            position: relative;
+            width: 95%;
+            max-width: 1100px;
+            aspect-ratio: 16 / 9;
+            margin: 40px 0;
+            background: radial-gradient(circle, #1e293b 0%, #020617 100%);
+            border-radius: 16px;
+            border: 3px solid #334155;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.6);
+            overflow: hidden;
+        }
+
+        /* Líneas de topología de fondo simuladas con SVG para dar contexto arquitectónico */
+        .bg-topology {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.25;
+        }
+
+        /* Etiquetas de zonas lógicas */
+        .zone-label {
+            position: absolute;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 1;
+            padding: 10px;
+            border: 1px dashed #334155;
+            border-radius: 6px;
+        }
+        .zone-client { top: 5%; left: 5%; }
+        .zone-network { top: 5%; left: 46%; }
+        .zone-server { top: 5%; right: 5%; }
+
+        /* Estilo de los Pines de Interactividad (Hotspots) */
+        .hotspot {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background-color: #0284c7;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 5;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.7);
+            animation: ripple 2s infinite;
+        }
+        .hotspot::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background-color: #ffffff;
+            border-radius: 50%;
+        }
+        .hotspot:hover {
+            background-color: #f43f5e;
+            transform: translate(-50%, -50%) scale(1.3);
+            animation: none;
+            box-shadow: 0 0 15px #f43f5e;
+        }
+        
+        /* Efecto de onda expansiva Genially */
+        @keyframes ripple {
+            0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.5); }
+            70% { box-shadow: 0 0 0 15px rgba(2, 132, 199, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+        }
+
+        /* Nombres fijos debajo/al lado de los pines */
+        .hotspot-label {
+            position: absolute;
+            background-color: rgba(15, 23, 42, 0.85);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #f1f5f9;
+            white-space: nowrap;
+            pointer-events: none;
+            border: 1px solid #475569;
+            transform: translateY(24px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        /* Ventanas Emergentes Interactivas (Tooltips / Modales Integrados) */
+        .popup-card {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%) translateY(150%);
+            width: 90%;
+            max-width: 600px;
+            background-color: #1e293b;
+            border: 2px solid #0284c7;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            z-index: 10;
+            transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+            opacity: 0;
+        }
+        .popup-card.active {
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+            opacity: 1;
+        }
+        .popup-card h3 {
+            margin: 0 0 8px 0;
+            color: #38bdf8;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .popup-card p {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-btn:hover {
+            color: #f43f5e;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            color: #475569;
+            font-size: 0.85rem;
+            text-align: center;
+            width: 100%;
+            border-top: 1px solid #1e293b;
+        }
+
+        /* Responsividad para pantallas muy chicas o proporciones móviles */
+        @media (max-width: 768px) {
+            .genially-container {
+                aspect-ratio: auto;
+                height: 650px;
+            }
+            .zone-label { font-size: 0.9rem; }
+            .hotspot-label { display: none; } /* Ocultar nombres fijos en móvil para evitar colisiones */
+            header h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Sistemas Cliente-Servidor</h1>
+        <p>Glosario Arquitectónico Interactivo</p>
+        <div class="instructions">Pasa el cursor o haz clic en los pines activos <span>●</span> para explorar las definiciones</div>
+    </header>
+
+    <div class="genially-container">
+        <!-- SVG de Topología Conectiva de fondo -->
+        <svg class="bg-topology" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 618">
+            <!-- Conexiones Clientes a Red -->
+            <path d="M 165,154 L 440,216" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5"/>
+            <path d="M 132,278 L 440,216" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5"/>
+            <path d="M 198,401 L 440,216" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5"/>
+            <!-- Red central a Servidores -->
+            <path d="M 550,92 L 935,154" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5"/>
+            <path d="M 550,92 L 902,278" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5"/>
+            <path d="M 550,92 L 968,401" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5"/>
+            <!-- Tránsito general central -->
+            <line x1="165" y1="300" x2="935" y2="300" stroke="#334155" stroke-width="3"/>
+            <circle cx="550" cy="300" r="120" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="10,5"/>
+        </svg>
+
+        <!-- Etiquetas de Región de Arquitectura -->
+        <div class="zone-label zone-client">Entorno Cliente</div>
+        <div class="zone-label zone-network">Medio / Red</div>
+        <div class="zone-label zone-server">Entorno Servidor</div>
+
+        <!-- Inyección dinámica de pines de conceptos (Hotspots) -->
+
+        <div class="hotspot" id="pin-cliente" style="left: 15%; top: 25%;" onclick="showPopup('cliente')" onmouseenter="showPopup('cliente')">
+            <div class="hotspot-label">Cliente</div>
+        </div>
+        <div class="hotspot" id="pin-cliente-fino" style="left: 12%; top: 45%;" onclick="showPopup('cliente-fino')" onmouseenter="showPopup('cliente-fino')">
+            <div class="hotspot-label">Cliente Fino</div>
+        </div>
+        <div class="hotspot" id="pin-cliente-grueso" style="left: 18%; top: 65%;" onclick="showPopup('cliente-grueso')" onmouseenter="showPopup('cliente-grueso')">
+            <div class="hotspot-label">Cliente Grueso</div>
+        </div>
+        <div class="hotspot" id="pin-red" style="left: 50%; top: 15%;" onclick="showPopup('red')" onmouseenter="showPopup('red')">
+            <div class="hotspot-label">Red</div>
+        </div>
+        <div class="hotspot" id="pin-solicitud-respuesta" style="left: 40%; top: 35%;" onclick="showPopup('solicitud-respuesta')" onmouseenter="showPopup('solicitud-respuesta')">
+            <div class="hotspot-label">Solicitud / Respuesta</div>
+        </div>
+        <div class="hotspot" id="pin-middleware" style="left: 50%; top: 55%;" onclick="showPopup('middleware')" onmouseenter="showPopup('middleware')">
+            <div class="hotspot-label">Middleware</div>
+        </div>
+        <div class="hotspot" id="pin-latencia" style="left: 38%; top: 75%;" onclick="showPopup('latencia')" onmouseenter="showPopup('latencia')">
+            <div class="hotspot-label">Latencia</div>
+        </div>
+        <div class="hotspot" id="pin-throughput" style="left: 62%; top: 75%;" onclick="showPopup('throughput')" onmouseenter="showPopup('throughput')">
+            <div class="hotspot-label">Throughput</div>
+        </div>
+        <div class="hotspot" id="pin-servidor" style="left: 85%; top: 25%;" onclick="showPopup('servidor')" onmouseenter="showPopup('servidor')">
+            <div class="hotspot-label">Servidor</div>
+        </div>
+        <div class="hotspot" id="pin-servidor-dedicado" style="left: 82%; top: 45%;" onclick="showPopup('servidor-dedicado')" onmouseenter="showPopup('servidor-dedicado')">
+            <div class="hotspot-label">Servidor Dedicado</div>
+        </div>
+        <div class="hotspot" id="pin-servidor-compartido" style="left: 88%; top: 65%;" onclick="showPopup('servidor-compartido')" onmouseenter="showPopup('servidor-compartido')">
+            <div class="hotspot-label">Servidor Compartido</div>
+        </div>
+        <div class="hotspot" id="pin-disponibilidad" style="left: 72%; top: 15%;" onclick="showPopup('disponibilidad')" onmouseenter="showPopup('disponibilidad')">
+            <div class="hotspot-label">Disponibilidad</div>
+        </div>
+        <div class="hotspot" id="pin-escalabilidad" style="left: 75%; top: 35%;" onclick="showPopup('escalabilidad')" onmouseenter="showPopup('escalabilidad')">
+            <div class="hotspot-label">Escalabilidad</div>
+        </div>
+        <!-- Tarjeta Única Desplegable / Ventana Emergente Estilo Genially -->
+        <div class="popup-card" id="popup-display">
+            <h3><span id="popup-title">Concepto</span><button class="close-btn" onclick="closePopup()">✕</button></h3>
+            <p id="popup-desc">Definición de ejemplo.</p>
+        </div>
+    </div>
+
+    <footer>
+        Infografía e Interactividad de Arquitectura de Sistemas Distribuidos • Diseñado en formato Genially nativo (HTML5) • 2026
+    </footer>
+
+    <script>
+        // Mapeo de datos en JS para alimentar la tarjeta dinámica
+        const glossaryData = {
+            "cliente": { "title": "Cliente", "desc": "Dispositivo o aplicación que inicia peticiones de servicios o recursos en la red. Domina la interfaz de usuario." },
+            "cliente-fino": { "title": "Cliente Fino", "desc": "Configuración donde el cliente tiene mínimo procesamiento local; delega casi toda la lógica y almacenamiento al servidor." },
+            "cliente-grueso": { "title": "Cliente Grueso", "desc": "Cliente con alta capacidad de cómputo local. Procesa la lógica de negocio y validaciones de forma independiente a la red." },
+            "red": { "title": "Red", "desc": "Infraestructura de comunicación (canales, routers, protocolos) que interconecta físicamente y lógicamente a clientes y servidores." },
+            "solicitud-respuesta": { "title": "Solicitud / Respuesta", "desc": "Protocolo y mensaje básico de intercambio. El cliente envía un 'Request' y el servidor procesa y devuelve un 'Response'." },
+            "middleware": { "title": "Middleware", "desc": "Capa de software intermedio que permite la comunicación, traducción e integración entre aplicaciones y sistemas heterogéneos." },
+            "latencia": { "title": "Latencia", "desc": "El tiempo total de retraso que toma un paquete de datos en viajar desde el nodo origen hasta el nodo destino a través de la red." },
+            "throughput": { "title": "Throughput", "desc": "La cantidad de datos efectivos procesados y transferidos exitosamente a través de un canal de comunicación por unidad de tiempo." },
+            "servidor": { "title": "Servidor", "desc": "Sistema informático encargado de escuchar peticiones, procesar datos corporativos y proveer recursos centralizados a los clientes." },
+            "servidor-dedicado": { "title": "Servidor Dedicado", "desc": "Infraestructura física o virtual cuyos recursos de hardware (CPU, RAM) están asignados en su totalidad a un único cliente o servicio." },
+            "servidor-compartido": { "title": "Servidor Compartido", "desc": "Entorno donde múltiples aplicaciones o clientes comparten de forma segura los mismos recursos físicos de una máquina." },
+            "disponibilidad": { "title": "Disponibilidad", "desc": "Métrica de calidad que define el porcentaje de tiempo que un sistema permanece operativo y accesible para los usuarios." },
+            "escalabilidad": { "title": "Escalabilidad", "desc": "Capacidad del sistema para manejar un crecimiento en el volumen de peticiones aumentando recursos de forma horizontal o vertical." }
+        };
+
+        const popup = document.getElementById('popup-display');
+        const pTitle = document.getElementById('popup-title');
+        const pDesc = document.getElementById('popup-desc');
+        let activePin = null;
+
+        function showPopup(id) {
+            if (glossaryData[id]) {
+                // Quitar resalte del pin anterior si existe
+                if (activePin) {
+                    document.getElementById('pin-' + activePin).style.backgroundColor = '#0284c7';
+                }
+                
+                // Actualizar información
+                pTitle.innerText = glossaryData[id].title;
+                pDesc.innerText = glossaryData[id].desc;
+                
+                // Activar tarjeta visualmente
+                popup.classList.add('active');
+                
+                // Destacar pin actual cambiando su color a activo
+                document.getElementById('pin-' + id).style.backgroundColor = '#f43f5e';
+                activePin = id;
+            }
+        }
+
+        function closePopup() {
+            popup.classList.remove('active');
+            if (activePin) {
+                document.getElementById('pin-' + activePin).style.backgroundColor = '#0284c7';
+                activePin = null;
+            }
+        }
+
+        // Cerrar al presionar la tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePopup();
+            }
+        });
+    </script>
+</body>
+</html>
